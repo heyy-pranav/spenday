@@ -1,0 +1,29 @@
+{
+  "name": "spendora-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Spendora pure React frontend (zero-regression migration of the existing HTML/JS frontend). Consumes the existing Express/Mongo backend API.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "gsap": "^3.12.5",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.26.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@testing-library/jest-dom": "^7.0.1",
+    "@testing-library/react": "^16.3.3",
+    "@vitejs/plugin-react": "^4.3.4",
+    "jsdom": "^29.1.1",
+    "vite": "^5.4.11",
+    "vitest": "^2.1.9"
+  }
+}

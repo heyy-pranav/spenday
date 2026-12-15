@@ -1,0 +1,37 @@
+{
+  "captured_at": "2026-12-15T15:49:31.163Z",
+  "database": "expenseTrackerDB",
+  "collections": {
+    "expenses": {
+      "count": 24,
+      "hash_sha256": "93451f54a4923950dfc23fb65f8d9492cd7f95e848cadf73147c9969ae5e32aa",
+      "total_amount": 31240,
+      "by_category_totals": {
+        "Food": 2900,
+        "Transport": 8000,
+        "Shopping": 3400,
+        "Entertainment": 1460,
+        "Bills": 5200,
+        "Health": 280,
+        "Other": 10000
+      },
+      "min_date": "2026-03-01",
+      "max_date": "2026-12-14"
+    },
+    "categories": {
+      "count": 7,
+      "names": [
+        "Food",
+        "Transport",
+        "Shopping",
+        "Bills",
+        "Entertainment",
+        "Health",
+        "Other"
+      ]
+    },
+    "users": {
+      "count": 12
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "feedback_label_count": 68,
+  "eval_normal_count": 173,
+  "before_false_positives": 54,
+  "after_false_positives": 38,
+  "before_fpr": 0.3121,
+  "after_fpr": 0.2197,
+  "relative_fp_reduction_pct": 29.63,
+  "evaluated_on_later_slice": true
+}

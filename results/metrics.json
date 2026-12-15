@@ -1,0 +1,242 @@
+{
+  "generated_at": "2026-12-15T16:10:59.469849Z",
+  "limitation_note": "Benchmark runs use deterministic synthetic normal streams and injected I1-I9 anomalies; real-world bank feeds contain higher unlabelled variance.",
+  "anomaly_detection": {
+    "train_meta": {
+      "train_row_count": 522,
+      "train_data_hash": "0c3615898d0020ee0e5f8babc6664a8d868df9ca86004e4cda1fd541f8194e8a",
+      "cold_start": false,
+      "cutoffs": {
+        "low": 54.0,
+        "medium": 66.0,
+        "high": 78.0,
+        "critical": 90.0
+      },
+      "best_params": {
+        "n_estimators": 200,
+        "max_samples": 256,
+        "contamination": 0.05
+      },
+      "val_pr_auc": 0.6475,
+      "contamination_note": "IsolationForest contamination only affects binary predict(), not continuous score_samples."
+    },
+    "test_normal_count": 174,
+    "test_injected_count": 32,
+    "test_months": 3.3,
+    "false_positives_count": 55,
+    "false_positives_per_month": 16.67,
+    "overall_hybrid": {
+      "precision": 0.2857,
+      "recall": 0.6875,
+      "f1": 0.4037,
+      "pr_auc": 0.597
+    },
+    "ablation": {
+      "rules_only": {
+        "precision": 0.2895,
+        "recall": 0.6875,
+        "f1": 0.4074,
+        "pr_auc": 0.2476
+      },
+      "ml_only_isolation_forest": {
+        "precision": 0.3372,
+        "recall": 0.9062,
+        "f1": 0.4915,
+        "pr_auc": 0.5975
+      },
+      "lof_baseline": {
+        "precision": 0.3333,
+        "recall": 0.5312,
+        "f1": 0.4096,
+        "pr_auc": 0.5162
+      },
+      "hybrid_fused": {
+        "precision": 0.2857,
+        "recall": 0.6875,
+        "f1": 0.4037,
+        "pr_auc": 0.597
+      }
+    },
+    "per_type": {
+      "I1": {
+        "name": "Spike",
+        "count": 1,
+        "detected": 1,
+        "recall": 1.0,
+        "mean_risk_score": 92.0,
+        "time_to_detect_s": 0.0141
+      },
+      "I2": {
+        "name": "Duplicate charge",
+        "count": 2,
+        "detected": 1,
+        "recall": 0.5,
+        "mean_risk_score": 48.19,
+        "time_to_detect_s": 0.0282
+      },
+      "I3": {
+        "name": "Burst",
+        "count": 12,
+        "detected": 9,
+        "recall": 0.75,
+        "mean_risk_score": 69.49,
+        "time_to_detect_s": 0.1691
+      },
+      "I4": {
+        "name": "New merchant, large amount",
+        "count": 1,
+        "detected": 1,
+        "recall": 1.0,
+        "mean_risk_score": 92.0,
+        "time_to_detect_s": 0.0141
+      },
+      "I5": {
+        "name": "Odd-hour spending",
+        "count": 3,
+        "detected": 3,
+        "recall": 1.0,
+        "mean_risk_score": 87.87,
+        "time_to_detect_s": 0.0423
+      },
+      "I6": {
+        "name": "Subscription creep",
+        "count": 1,
+        "detected": 1,
+        "recall": 1.0,
+        "mean_risk_score": 45.37,
+        "time_to_detect_s": 0.0141
+      },
+      "I7": {
+        "name": "Decimal slip",
+        "count": 1,
+        "detected": 1,
+        "recall": 1.0,
+        "mean_risk_score": 92.0,
+        "time_to_detect_s": 0.0141
+      },
+      "I8": {
+        "name": "Slow burn",
+        "count": 6,
+        "detected": 3,
+        "recall": 0.5,
+        "mean_risk_score": 50.84,
+        "time_to_detect_s": 0.0845
+      },
+      "I9": {
+        "name": "Card-testing pattern",
+        "count": 5,
+        "detected": 2,
+        "recall": 0.4,
+        "mean_risk_score": 61.98,
+        "time_to_detect_s": 0.0704
+      }
+    },
+    "drift_false_alarm_rate": 0.0
+  },
+  "categorization": {
+    "train_count": 386,
+    "test_count": 129,
+    "accuracy": 0.9922,
+    "macro_f1": 0.9456,
+    "labels": [
+      "Bills",
+      "Entertainment",
+      "Food",
+      "Health",
+      "Other",
+      "Shopping",
+      "Transport"
+    ],
+    "confusion_matrix": [
+      [
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        19,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        46,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        10,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        41
+      ]
+    ]
+  },
+  "forecast_backtest": {
+    "folds": 19,
+    "winner": "naive_last_month",
+    "models": {
+      "ladder": {
+        "mae": 7586.24,
+        "smape": 17.52,
+        "coverage": 0.684
+      },
+      "naive_last_month": {
+        "mae": 7102.54,
+        "smape": 16.6
+      },
+      "moving_avg_3m": {
+        "mae": 7323.43,
+        "smape": 16.86
+      }
+    }
+  },
+  "llm_grounding": {
+    "payloads_tested": 200,
+    "live_llm_used": false,
+    "rejected_for_number_mismatch": 0,
+    "rejection_rate": 0.0,
+    "template_fallback_rate": 1.0
+  }
+}

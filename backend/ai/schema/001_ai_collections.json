@@ -1,0 +1,198 @@
+{
+  "version": "001",
+  "description": "Create Spendora AI Guardian collections, CHECK-equivalent JSON schema validators, foreign-key style references, and compound indexes.",
+  "collections": {
+    "transactions_ai": {
+      "validator": {
+        "$jsonSchema": {
+          "bsonType": "object",
+          "required": ["txn_id", "user_id", "is_synthetic"],
+          "properties": {
+            "txn_id": { "bsonType": "string", "minLength": 1 },
+            "user_id": { "bsonType": "string", "minLength": 1 },
+            "category_pred": { "bsonType": ["string", "null"] },
+            "category_conf": { "bsonType": ["double", "int", "null"], "minimum": 0, "maximum": 1 },
+            "category_source": { "enum": ["user", "model", "rule", null] },
+            "is_synthetic": { "enum": [0, 1] },
+            "injection_run_id": { "bsonType": ["string", "null"] },
+            "anomaly_label": { "bsonType": ["int", "bool", "null"] },
+            "anomaly_type": { "bsonType": ["string", "null"] }
+          }
+        }
+      },
+      "indexes": [
+        { "keys": [["txn_id", 1]], "unique": true, "name": "uniq_txn_id" },
+        { "keys": [["user_id", 1], ["is_synthetic", 1], ["injection_run_id", 1]], "name": "idx_user_synth_run" }
+      ]
+    },
+    "injection_runs": {
+      "validator": {
+        "$jsonSchema": {
+          "bsonType": "object",
+          "required": ["run_id", "user_id", "anomaly_type", "n_rows", "status", "created_at"],
+          "properties": {
+            "run_id": { "bsonType": "string", "minLength": 1 },
+            "user_id": { "bsonType": "string", "minLength": 1 },
+            "anomaly_type": { "bsonType": "string", "minLength": 1 },
+            "n_rows": { "bsonType": "int", "minimum": 1 },
+            "status": { "enum": ["active", "purged"] },
+            "detected": { "bsonType": "bool" },
+            "time_to_detect_s": { "bsonType": ["double", "int", "null"], "minimum": 0 }
+          }
+        }
+      },
+      "indexes": [
+        { "keys": [["run_id", 1]], "unique": true, "name": "uniq_run_id" },
+        { "keys": [["user_id", 1], ["status", 1], ["created_at", -1]], "name": "idx_user_run_status" }
+      ]
+    },
+    "anomaly_alerts": {
+      "validator": {
+        "$jsonSchema": {
+          "bsonType": "object",
+          "required": ["alert_id", "user_id", "txn_id", "score", "severity", "status", "created_at"],
+          "properties": {
+            "alert_id": { "bsonType": "string", "minLength": 1 },
+            "user_id": { "bsonType": "string", "minLength": 1 },
+            "txn_id": { "bsonType": "string", "minLength": 1 },
+            "score": { "bsonType": ["double", "int"], "minimum": 0, "maximum": 100 },
+            "severity": { "enum": ["low", "medium", "high", "critical"] },
+            "status": { "enum": ["open", "real", "false_positive", "dismissed"] }
+          }
+        }
+      },
+      "indexes": [
+        { "keys": [["alert_id", 1]], "unique": true, "name": "uniq_alert_id" },
+        { "keys": [["user_id", 1], ["status", 1], ["created_at", -1]], "name": "idx_user_alerts" },
+        { "keys": [["user_id", 1], ["txn_id", 1]], "name": "idx_user_txn_alert" }
+      ]
+    },
+    "budgets": {
+      "validator": {
+        "$jsonSchema": {
+          "bsonType": "object",
+          "required": ["user_id", "category", "month", "limit_amount", "alert_threshold_pct"],
+          "properties": {
+            "user_id": { "bsonType": "string", "minLength": 1 },
+            "category": { "bsonType": "string", "minLength": 1 },
+            "month": { "bsonType": "string", "pattern": "^[0-9]{4}-[0-9]{2}$" },
+            "limit_amount": { "bsonType": ["double", "int"], "minimum": 0 },
+            "alert_threshold_pct": { "bsonType": ["double", "int"], "minimum": 1, "maximum": 100 }
+          }
+        }
+      },
+      "indexes": [
+        { "keys": [["user_id", 1], ["month", 1], ["category", 1]], "unique": true, "name": "uniq_user_month_cat_budget" }
+      ]
+    },
+    "forecasts": {
+      "validator": {
+        "$jsonSchema": {
+          "bsonType": "object",
+          "required": ["user_id", "category", "target_month", "p10", "p50", "p90", "model_name", "model_version"],
+          "properties": {
+            "user_id": { "bsonType": "string", "minLength": 1 },
+            "category": { "bsonType": "string", "minLength": 1 },
+            "target_month": { "bsonType": "string", "pattern": "^[0-9]{4}-[0-9]{2}$" },
+            "p10": { "bsonType": ["double", "int"], "minimum": 0 },
+            "p50": { "bsonType": ["double", "int"], "minimum": 0 },
+            "p90": { "bsonType": ["double", "int"], "minimum": 0 }
+          }
+        }
+      },
+      "indexes": [
+        { "keys": [["user_id", 1], ["target_month", 1], ["category", 1]], "unique": true, "name": "uniq_user_month_cat_forecast" }
+      ]
+    },
+    "health_scores": {
+      "validator": {
+        "$jsonSchema": {
+          "bsonType": "object",
+          "required": ["user_id", "month", "score", "components_json"],
+          "properties": {
+            "user_id": { "bsonType": "string", "minLength": 1 },
+            "month": { "bsonType": "string", "pattern": "^[0-9]{4}-[0-9]{2}$" },
+            "score": { "bsonType": ["double", "int"], "minimum": 0, "maximum": 100 }
+          }
+        }
+      },
+      "indexes": [
+        { "keys": [["user_id", 1], ["month", 1]], "unique": true, "name": "uniq_user_health_month" }
+      ]
+    },
+    "goals": {
+      "validator": {
+        "$jsonSchema": {
+          "bsonType": "object",
+          "required": ["goal_id", "user_id", "name", "target_amount", "current_amount", "deadline", "status"],
+          "properties": {
+            "goal_id": { "bsonType": "string", "minLength": 1 },
+            "user_id": { "bsonType": "string", "minLength": 1 },
+            "target_amount": { "bsonType": ["double", "int"], "minimum": 1 },
+            "current_amount": { "bsonType": ["double", "int"], "minimum": 0 },
+            "status": { "enum": ["on_track", "at_risk", "off_track", "completed"] }
+          }
+        }
+      },
+      "indexes": [
+        { "keys": [["goal_id", 1]], "unique": true, "name": "uniq_goal_id" },
+        { "keys": [["user_id", 1], ["deadline", 1]], "name": "idx_user_goals" }
+      ]
+    },
+    "ai_messages": {
+      "validator": {
+        "$jsonSchema": {
+          "bsonType": "object",
+          "required": ["message_id", "user_id", "kind", "severity", "title", "body", "source", "created_at"],
+          "properties": {
+            "message_id": { "bsonType": "string", "minLength": 1 },
+            "user_id": { "bsonType": "string", "minLength": 1 },
+            "kind": { "enum": ["warning", "insight", "budget", "forecast", "assistant"] },
+            "severity": { "enum": ["info", "low", "medium", "high", "critical"] },
+            "source": { "enum": ["llm", "template"] }
+          }
+        }
+      },
+      "indexes": [
+        { "keys": [["message_id", 1]], "unique": true, "name": "uniq_message_id" },
+        { "keys": [["user_id", 1], ["created_at", -1]], "name": "idx_user_messages" }
+      ]
+    },
+    "model_registry": {
+      "validator": {
+        "$jsonSchema": {
+          "bsonType": "object",
+          "required": ["model_id", "user_id", "name", "version", "trained_at", "train_row_count", "train_data_hash"],
+          "properties": {
+            "model_id": { "bsonType": "string", "minLength": 1 },
+            "user_id": { "bsonType": "string", "minLength": 1 },
+            "name": { "bsonType": "string", "minLength": 1 },
+            "version": { "bsonType": "string", "minLength": 1 },
+            "train_row_count": { "bsonType": "int", "minimum": 0 }
+          }
+        }
+      },
+      "indexes": [
+        { "keys": [["model_id", 1]], "unique": true, "name": "uniq_model_id" },
+        { "keys": [["user_id", 1], ["name", 1], ["trained_at", -1]], "name": "idx_user_model_name" }
+      ]
+    },
+    "ai_feedback": {
+      "validator": {
+        "$jsonSchema": {
+          "bsonType": "object",
+          "required": ["feedback_id", "user_id", "alert_id", "label", "created_at"],
+          "properties": {
+            "feedback_id": { "bsonType": "string", "minLength": 1 },
+            "user_id": { "bsonType": "string", "minLength": 1 },
+            "label": { "enum": ["false_positive", "real", "dismissed"] }
+          }
+        }
+      },
+      "indexes": [
+        { "keys": [["feedback_id", 1]], "unique": true, "name": "uniq_feedback_id" },
+        { "keys": [["user_id", 1], ["merchant_norm", 1], ["category", 1]], "name": "idx_user_feedback_match" }
+      ]
+    }
+  }
+}

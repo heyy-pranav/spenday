@@ -1,0 +1,10 @@
+type,name,count,detected,recall,mean_risk_score,time_to_detect_s
+I1,Spike,1,1,1.0,92.0,0.0141
+I2,Duplicate charge,2,1,0.5,48.19,0.0282
+I3,Burst,12,9,0.75,69.49,0.1691
+I4,"New merchant, large amount",1,1,1.0,92.0,0.0141
+I5,Odd-hour spending,3,3,1.0,87.87,0.0423
+I6,Subscription creep,1,1,1.0,45.37,0.0141
+I7,Decimal slip,1,1,1.0,92.0,0.0141
+I8,Slow burn,6,3,0.5,50.84,0.0845
+I9,Card-testing pattern,5,2,0.4,61.98,0.0704
